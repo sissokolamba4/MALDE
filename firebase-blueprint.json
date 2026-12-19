@@ -1,0 +1,296 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public creator profile with persistent counters, language preference, and auto-block flag.",
+      "type": "object",
+      "properties": {
+        "username": { "type": "string", "description": "Unique display handle (3-30 chars)" },
+        "usernameLower": { "type": "string", "description": "Lowercase username for search" },
+        "avatarUrl": { "type": "string", "description": "Optional profile avatar URL or drawable key" },
+        "statusVideoUrl": { "type": "string", "description": "Optional status video URI" },
+        "preferredLanguage": { "type": "string", "enum": ["fr", "en", "es", "ar"] },
+        "followersCount": { "type": "integer" },
+        "followingCount": { "type": "integer" },
+        "totalLikesCount": { "type": "integer" },
+        "reportsCount": { "type": "integer" },
+        "accountBlocked": { "type": "boolean" },
+        "publicAccount": { "type": "boolean", "description": "Whether account is public (true) or private (false)" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["username", "usernameLower", "preferredLanguage", "followersCount", "followingCount", "totalLikesCount", "reportsCount", "accountBlocked", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Owner-only PII record storing user email.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt", "updatedAt"]
+    },
+    "UsernameClaim": {
+      "title": "UsernameClaim",
+      "description": "Global uniqueness reservation for usernames.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "createdAt"]
+    },
+    "VideoItem": {
+      "title": "VideoItem",
+      "description": "Short vertical video post with sound flag, visibility, and persistent counters.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "authorAvatarUrl": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "thumbnailKey": { "type": "string" },
+        "caption": { "type": "string" },
+        "hasSound": { "type": "boolean" },
+        "visibility": { "type": "string", "enum": ["public", "followers_only"] },
+        "viewsCount": { "type": "integer" },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "sharesCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "authorUsername", "videoUrl", "thumbnailKey", "caption", "hasSound", "visibility", "viewsCount", "likesCount", "commentsCount", "sharesCount", "createdAt", "updatedAt"]
+    },
+    "VideoComment": {
+      "title": "VideoComment",
+      "description": "Persistent comment on a video with per-comment like counter.",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "userId": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "authorAvatarUrl": { "type": "string" },
+        "content": { "type": "string" },
+        "likesCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["videoId", "userId", "authorUsername", "content", "likesCount", "status", "createdAt", "updatedAt"]
+    },
+    "FollowRecord": {
+      "title": "FollowRecord",
+      "description": "Unique follow relationship keyed by followerId_followingId.",
+      "type": "object",
+      "properties": {
+        "followerId": { "type": "string" },
+        "followingId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerId", "followingId", "createdAt"]
+    },
+    "VideoLikeRecord": {
+      "title": "VideoLikeRecord",
+      "description": "Unique video like keyed by userId_videoId.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "videoId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "videoId", "createdAt"]
+    },
+    "CommentLikeRecord": {
+      "title": "CommentLikeRecord",
+      "description": "Unique comment like keyed by userId_commentId.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "videoId": { "type": "string" },
+        "commentId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "videoId", "commentId", "createdAt"]
+    },
+    "FavoriteRecord": {
+      "title": "FavoriteRecord",
+      "description": "Saved favorite video keyed by userId_videoId.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "videoId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "videoId", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private chat or group chat (max 2000 members).",
+      "type": "object",
+      "properties": {
+        "groupChat": { "type": "boolean" },
+        "name": { "type": "string" },
+        "maxMembers": { "type": "integer" },
+        "memberCount": { "type": "integer" },
+        "lastMessageText": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupChat", "name", "maxMembers", "memberCount", "lastMessageText", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ConversationMember": {
+      "title": "ConversationMember",
+      "description": "Membership record inside a conversation or group.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "adminRole": { "type": "boolean" },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "userId", "username", "adminRole", "joinedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Private or group chat message supporting shared video cards.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderUsername": { "type": "string" },
+        "content": { "type": "string" },
+        "sharedVideoId": { "type": "string" },
+        "sharedVideoCaption": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "senderId", "senderUsername", "content", "createdAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "User activity notification for likes, follows, comments, messages, and lives.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderUsername": { "type": "string" },
+        "type": { "type": "string", "enum": ["like", "follow", "comment", "comment_like", "message", "live"] },
+        "videoId": { "type": "string" },
+        "commentId": { "type": "string" },
+        "readFlag": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "senderId", "senderUsername", "type", "readFlag", "createdAt"]
+    },
+    "BlockedUserRecord": {
+      "title": "BlockedUserRecord",
+      "description": "Account block record keyed by blockerId_blockedId.",
+      "type": "object",
+      "properties": {
+        "blockerId": { "type": "string" },
+        "blockedId": { "type": "string" },
+        "blockedUsername": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockerId", "blockedId", "blockedUsername", "createdAt"]
+    },
+    "ReportRecord": {
+      "title": "ReportRecord",
+      "description": "User report keyed by reporterId_reportedUserId; triggers auto-block at 100 reports.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "reportedUserId": { "type": "string" },
+        "reason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "reportedUserId", "reason", "createdAt"]
+    },
+    "LiveStream": {
+      "title": "LiveStream",
+      "description": "Live broadcast metadata and real-time viewer count.",
+      "type": "object",
+      "properties": {
+        "hostId": { "type": "string" },
+        "hostUsername": { "type": "string" },
+        "title": { "type": "string" },
+        "streamStatus": { "type": "string", "enum": ["live", "ended"] },
+        "viewerCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hostId", "hostUsername", "title", "streamStatus", "viewerCount", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public user profiles"
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Owner-only PII (email)"
+    },
+    "/usernames/{usernameKey}": {
+      "schema": { "$ref": "#/entities/UsernameClaim" },
+      "description": "Username uniqueness registry"
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/VideoItem" },
+      "description": "Published short videos"
+    },
+    "/videos/{videoId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/VideoComment" },
+      "description": "Video comments"
+    },
+    "/follows/{followId}": {
+      "schema": { "$ref": "#/entities/FollowRecord" },
+      "description": "Unique follow edges"
+    },
+    "/video_likes/{likeId}": {
+      "schema": { "$ref": "#/entities/VideoLikeRecord" },
+      "description": "Unique video likes"
+    },
+    "/comment_likes/{likeId}": {
+      "schema": { "$ref": "#/entities/CommentLikeRecord" },
+      "description": "Unique comment likes"
+    },
+    "/favorites/{favId}": {
+      "schema": { "$ref": "#/entities/FavoriteRecord" },
+      "description": "Saved favorite videos"
+    },
+    "/conversations/{convId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Private chats and groups (max 2000 members)"
+    },
+    "/conversations/{convId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/ConversationMember" },
+      "description": "Conversation membership"
+    },
+    "/conversations/{convId}/messages/{msgId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Conversation messages"
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "User notifications"
+    },
+    "/blocked_users/{blockId}": {
+      "schema": { "$ref": "#/entities/BlockedUserRecord" },
+      "description": "Blocked users"
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ReportRecord" },
+      "description": "User reports (100 triggers auto-block)"
+    },
+    "/live_streams/{streamId}": {
+      "schema": { "$ref": "#/entities/LiveStream" },
+      "description": "Live broadcasts"
+    }
+  }
+}

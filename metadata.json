@@ -1,0 +1,8 @@
+{
+  "name": "Remix MALDE",
+  "description": "Application de vidéos courtes avec fil vertical, caméra, live, messagerie, groupes et support multilingue (FR/EN/ES/AR)",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
